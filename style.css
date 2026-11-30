@@ -58,3 +58,19 @@ body {
     border-radius: 4px;
     width: 100%;
 }
+#overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    align-items: center;
+    justify-content: center;
+}
+#overlayBox {
+    background: white;
+    padding: 30px 50px;
+    border-radius: 20px;
+    text-align: center;
+}

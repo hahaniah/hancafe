@@ -5,7 +5,17 @@ var money = 0;
 var happy = 100;
 var moneyBox = document.getElementById("money");
 var happyBox = document.getElementById("happy");
+var levels = [
+    {goal: 100, time: 60},
+    {goal: 200, time: 60},
+    {goal: 350, time: 75},
+];
 
+var level = 0;
+var timeLeft = 60;
+var playing = true;
+var lastWon = false;
+vartimerBox = document.getElementById("timer");
 var recipes = {
     burger: ["bun", "patty", "lettuce", "tomato", "cheese"],
     salad: ["lettuce", "tomato"]
@@ -40,9 +50,8 @@ function newCustomer() {
     customerBox.appendChild(c);
 }
 
-newCustomer();
-
 setInterval(function() {
+    if (!playing) return;
     if (customerBox.children.length < 3) {
         newCustomer();
     }
@@ -65,13 +74,16 @@ function changeHappy(amount) {
     happy += amount;
     if (happy > 100) happy = 100;
     happyBox.innerText = "happy:" + happy + "%";
-    if ( happy <= 0) {
+    if ( happy <= 0 && playing) {
+        happy = 0;
+        endLevel(true);
         alert ("everyone left :(");
         location.reload();
     }
 }
 
 function serve(c) {
+    if (!playing) return;
     if (plateStuff.length == 0) return;
 
     if (plateMatches(c.dataset.dish)) {
@@ -87,6 +99,7 @@ function serve(c) {
 }
 
 setInterval(function() {
+    if (!playing) return;
     var people = customerBox.children;
     for (var i = people.length -1; i>0; i--) {
         var p = people[i];
@@ -98,3 +111,54 @@ setInterval(function() {
         }
     }
 }, 200);
+
+function startLevel() {
+    money = 0;
+    moneyBox.innerText ="$0";
+    happy = 100;
+    happy.Box.innerText = "happy: 100%";
+    timeLeft = levels[level].time;
+    timerBox.innerText = "time:" + timeLeft;
+    document.getElementById("goal").innerText = "goal: $" + levels [level].goal;
+    customerBox.innerHTML = "";
+    plateStuff = [];
+    plate.innerText = "drop stuff here";
+    playing = "true";
+    newCustomer();
+}
+function endLevel(failed) {
+    playing = false;
+    var title = document.getElementById("overlayTitle");
+    var btn = document.getElementById("overlayBtn");
+    document.getElementById("overlay").style.display = "flex";
+
+    if (!failed && money >= levels [level].goal) {
+        lastWon = true;
+        if ( level < levels.length -1) {
+            title.innerText = "level done!";
+            btn.innerText= "you cooked the game!";
+            btn.innerText= "play again";
+        }
+    } else {
+        lastWon = false;
+        title.innerText = "oh no, try again";
+        btn.innerText = "retry":
+    }
+}
+document.getElementById("overlayBtn").addEventListener("click", function(){
+    document.getElementById("overlay").style.display = "none";
+    if (lastWon) {
+        level ++;
+        if (level >= levels.length) level = 0;
+    }
+    startLevel();
+});
+
+setInterval(function() {
+    if (!playing) return;
+    timeLeft -= 1;
+    timerBox.innerText = "time: " + timeLeft;
+    if (timeLeft <= 0) endLevel(false);
+}, 1000);
+
+startLevel();
