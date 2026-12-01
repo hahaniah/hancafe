@@ -171,6 +171,7 @@ function endLevel(failed) {
         title.innerText = "oh no, try again";
         btn.innerText = "retry";
     }
+}
 
 document.getElementById("overlayBtn").addEventListener("click", function() {
     document.getElementById("overlay").style.display = "none";
@@ -288,4 +289,4 @@ function makeLevelButtons() {
         showScreen("levelScreen");
      });
      showScreen("titleScreen");
-    }
+    
