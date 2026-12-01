@@ -50,16 +50,20 @@ plate.addEventListener("dragover", function(e) {
 plate.addEventListener("drop", function(e) {
     e.preventDefault();
     var name = e.dataTransfer.getData("text");
+    if (needsStation[name]) {
+        plate.innerText = "use the " + needsStation[name] + " first!";
+        setTimeout(refreshPlate, 1000);
+        return;
+    }
     plateStuff.push(name);
-    plate.innerText = plateStuff.join(",");
-    console.log(plateStuff);
+    refreshPlate();
 });
 function newCustomer() {
     var names= Object.keys(recipes);
     var dish = names[Math.floor(Math.random() * names.length)];
 
     var c = document.createElement("div");
-    c.className = "customer";
+    c.className = "customer pop";
     c.dataset.dish = dish;
     c.innerHTML = "I want a " + dish + "<div class='bar'><div class='barfill'></div></div>";
     c.patience = 100;
@@ -67,6 +71,9 @@ function newCustomer() {
         serve(c);
     });
     // lmaoo its so funny to me
+    setTimeout(function() {
+        c.classList.remove("pop");
+    }, 400);
     customerBox.appendChild(c);
 }
 
@@ -106,16 +113,23 @@ function serve(c) {
     if (plateStuff.length == 0) return;
 
     if (plateMatches(c.dataset.dish)) {
-        money += 10 + Math.floor(c.patience /10) + upg.tips * 3;
+    var earned = 10 + Math.floor(c.patience /10) + upg.tips * 3;
+    money += earned;
         moneyBox.innerText = "$" +money;
         changeHappy(2);
+        floatText("+$" + earned, c);
         c.remove();
     } else {
         changeHappy(-5);
-    }
+        c.classList.add("shake");
+        setTimeout(function() {
+            c.classList.remove("shake");
+        }, 300);
+        }
+    
     plateStuff = [];
     plate.innerText = "drop stuff here";
-}
+    }
 document.getElementById("dumpBtn").addEventListener("click", function() {
     plateStuff = [];
     plate.innerText = "drop stuff here";
@@ -128,6 +142,12 @@ setInterval(function() {
         var p = people[i];
         p.patience -= (1 -upg.patience * 0.2);
         p.querySelector(".barfill") .style.width = p.patience + "%";
+        var bar = p.querySelector(".barfill");
+        if (p.patience < 30) {
+            bar.style.background = "e07a5f";
+        } else if (p.patience < 60) {
+            bar.style.background = "#f2cc8f";
+        }
         if (p.patience <=0) {
             p.remove();
             changeHappy(-10);
@@ -146,6 +166,7 @@ function startLevel() {
     customerBox.innerHTML = "";
     plateStuff = [];
     plate.innerText = "drop stuff here";
+    resetStations();
     playing = true;
     newCustomer();
 }
@@ -288,5 +309,89 @@ function makeLevelButtons() {
      document.getElementById("shopBackBtn").addEventListener("click", function(){
         showScreen("levelScreen");
      });
+     var needsStation = {
+        patty: "pan",
+        tomato: "board",
+        lettuce: "board"
+     };
+     var cookTimes = { pan: 3000, board: 2000};
+     var stations = document.querySelectorAll(".station");
+
+     for (var i = 0; i < stations.length; i++) {
+        stations[i].addEventListener("dragover",function(e) {
+            e.preventDefault();
+        });
+        stations[i].addEventListener("drop", function(e) {
+            e.preventDefault();
+            useStation(e.currentTarget, e.dataTransfer.getData("text"));
+        });
+        stations[i].addEventListener("click", function(e) {
+            takeFood(e.currentTarget);
+        });
+     }
+     function refreshPlate() {
+        if (plateStuff.length == 0) {
+            plate.innerText = "drop stuff here";
+        } else {
+            plate.innerText = plateStuff.join(", ");
+        }
+     }
+
+     function useStation(st,name) {
+        if (!playing) return;
+        if (needsStation[name] != st.dataset.station) {
+            console.log("wrong station");
+            return;
+        }
+        if (st.dataset.state == "cooking" || st.dataset.state == "ready") return;
+
+        st.dataset.state = "cooking";
+        st.dataset.food = name;
+        st.innerText = name + "...";
+        setTimeout(function() {
+            if (st.dataset.state != "cooking") return;
+            st.dataset.state = "ready";
+            st.innerText = name + " is ready! (click)";
+        }, cookTimes[st.dataset.station]);
+        }
+
+        function takeFood(st) {
+            if (!playing) return;
+            if(st.dataset.state !="ready")return;
+                plateStuff.push(st.dataset.food);
+                refreshPlate();
+                st.dataset.state = "";
+                st.innerText = st.dataset.label;
+        }
+
+        function resetStations() {
+            for (var i = 0; i < stations.length; i++) {
+                stations[i].dataset.state = "";
+                stations[i].innerText = stations[i].dataset.label;
+            }
+        }
+
+        function floatText(txt, el) {
+            var f = document.createElement("div");
+            f.className= "floaty";
+            f.innerText = txt;
+            var r = el.getBoundingClientRect();
+            f.style.left = (r.left + 20) + "px";
+            f.style.top = (r.top + window.scrollY) + "px";
+        document.body.appendChild(f);
+        setTimeout(function() {
+            f.remove();
+        }, 1000);
+        }
+
+
+
+
+
+
+
+
+
+
      showScreen("titleScreen");
     
