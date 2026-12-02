@@ -12,6 +12,10 @@ var upg = { patience: 0, tips: 0, time: 0};
 if (localStorage.getItem("cookBank")) {
     bank = Number(localStorage.getItem("cookBank"));
 }
+var stars = [0,0,0];
+if(localStorage.getItem("cookStars")) {
+    stars = JSON.parse(localStorage.getItem("cookStars"));
+}
 if (localStorage.getItem("cookUpg")) {
     upg = JSON.parse(localStorage.getItem("cookUpg"));
 }
@@ -22,9 +26,8 @@ var moneyBox = document.getElementById("money");
 var moneyBox = document.getElementById("money");
 var happyBox = document.getElementById("happy");
 var levels = [
-    {goal: 100, time: 60},
-    {goal: 200, time: 60},
-    {goal: 350, time: 75},
+    {goal: 50, time: 75, maxCust: 2, rush: 1, dishes: ["slider", "soda" ]},
+    {goal: 90}
 ];
 
 var level = 0;
@@ -34,8 +37,16 @@ var lastWon = false;
 var timerBox = document.getElementById("timer");
 var recipes = {
     burger: ["bun", "patty", "lettuce", "tomato", "cheese"],
-    salad: ["lettuce", "tomato"]
-}
+    salad: ["lettuce", "tomato"],
+    slider: ["bun", "patty"],
+    sandwich: ["bun", "lettuce", "tomato"],
+    fries: ["potato"],
+    soda: ["cola", "ice"],
+    smoothie: ["berry", "ice"],
+    cookie: ["dough"],
+    combo: ["bun", "patty", "potato", "cola"]
+};
+var prices = { soda: 6, salad: 8, fries: 9, slider: 10, cookie: 12, sandwich: 14, smoothie: 16, burger: 22, combo: 32 };
 var ingredients = document.querySelectorAll(".ingredient");
 for (var i = 0; i < ingredients.length; i++) {
     ingredients[i].addEventListener("dragstart", function(e) {
@@ -59,7 +70,7 @@ plate.addEventListener("drop", function(e) {
     refreshPlate();
 });
 function newCustomer() {
-    var names= Object.keys(recipes);
+    var names= levels[level].dishes;
     var dish = names[Math.floor(Math.random() * names.length)];
 
     var c = document.createElement("div");
@@ -113,7 +124,7 @@ function serve(c) {
     if (plateStuff.length == 0) return;
 
     if (plateMatches(c.dataset.dish)) {
-    var earned = 10 + Math.floor(c.patience /10) + upg.tips * 3;
+    var earned = prices[c.dataset.dish] + Math.floor(c.patience/10) + upg.tips * 3;
     money += earned;
         moneyBox.innerText = "$" +money;
         changeHappy(2);
@@ -167,6 +178,7 @@ function startLevel() {
     plateStuff = [];
     plate.innerText = "drop stuff here";
     resetStations();
+    applyUpgrades();
     playing = true;
     newCustomer();
 }
@@ -181,10 +193,11 @@ function endLevel(failed) {
     if (!failed && money >= levels[level].goal) {
     lastWon = true;
         if (level < levels.length - 1) {
-            title.innerText = "level done!";
+            title.innerText = "level done!"  + starText(got);
             btn.innerText = "continue";
             } else {
-            title.innerText = "you cooked the game!";
+            title.innerText = "you cooked the game!"; + starText(got);
+            title.innerText = "level done!" 
             btn.innerText = "play again";
         }
     } else {
@@ -231,7 +244,7 @@ function makeLevelButtons() {
         var b = document.createElement("button");
         b.className = "levelBtn";
         if ( i < unlocked) {
-            b.innerText = "level " + (i +1)
+                    b.innerHTML = "level " + (i + 1) + "<br>" + starText(stars[i] || 0);
             b.dataset.num = i;
             b.addEventListener("click", function(e) {
                 level = Number(e.target.dataset.num);
@@ -258,7 +271,8 @@ function makeLevelButtons() {
     var shopItems = [
         { key: "patience", name: "calm customers", cost: 50},
         { key: "tips", name:"better tips", cost: 60 },
-        { key: "time", name: "extra time", cost: 80}
+        { key: "time", name: "extra time", cost: 80},
+        { key: "pan2", name: "2nd pan", cost: 120, max: 1}
     ];
     var maxUpg = 3;
     
@@ -269,15 +283,15 @@ function makeLevelButtons() {
 
         for (var i = 0; i < shopItems.length; i++) {
             var item = shopItems[i];
-            var owned = upg[item.key];
+            var owned = upg[item.key] || 0;
+            var maxOwn = item.max || maxUpg;
             var price = item.cost * (owned + 1);
-
             var d = document.createElement("div");
             d.className = "shopItem";
-            d.innerHTML = item.name + " ( " + owned + "/" + maxUpg + ")<br>"
+            d.innerHTML = item.name + " ( " + owned + "/" + maxOwn + ")<br>"
 
             var b = document.createElement("button");
-            if (owned >= maxUpg) {
+            if (owned >= maxOwn) {
                 b.innerText = "maxed";
                 b.disabled = true;
             } else {
@@ -297,7 +311,7 @@ function makeLevelButtons() {
             return;
         }
         bank -= price;
-        upg[e.target.dataset.key] += 1;
+        upg[e.target.dataset.key] = (upg[e.target.dataset.key] || 0) + 1;
         saveStuff();
         makeShop();
      }       
@@ -383,7 +397,24 @@ function makeLevelButtons() {
             f.remove();
         }, 1000);
         }
-
+        function starText(n) {
+            var s = "";
+            for (var i =0; i <3; i++) {
+                if (i < n) {
+                    s+= "*";
+                }else {
+                    s += "*";
+                }
+            }
+            return s;
+        }
+        function applyUpgrades() {
+            if (upg.pan2) {
+                document.getElementById("pan2").style.display = "flex";
+            } else {
+                document.getElementById("pan2").style.display = "none";
+            }
+        }
 
 
 

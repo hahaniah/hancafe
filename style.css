@@ -127,3 +127,144 @@ levelBtn {
     padding: 20px;
     width: 140px;
 }
+.station {
+    width: 150px;
+    height: 120px;
+    border: 3px dashed #e07a5f;
+    border-radius: 16px;
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    cursor: pointer;
+}
+body {
+    font-family: 'Fredoka' , sans-serif;
+}
+button {
+    font-family: inherit;
+}
+.ingredient {
+    transition: transform 0.15s;
+}
+.ingredient.hover {
+    transform: scale(1,1) rotate(-3d);
+}
+.pop {
+    animation: popin 0.3s;
+}
+@keyframes popin {
+    from { transform: scale(0); }
+    to { transform: scale(1); }
+}
+.shake {
+    animation: shake 0.3s;
+}
+@keyframes shake {
+    0% { transform: translateX(0); }
+    25%{ transform: translateX(-8px); }
+    50% {transform: translateX(8px); }
+    75% { transform: translateX(-8px); }
+    100% { transform: translateX(0); }
+}
+.floaty {
+    position: absolute;
+    font-size: 28px;
+    font-weight: 600;
+    color: #3d8b5f;
+    pointer-events: none;
+    animation: floatup 1s forwards;
+}
+@keyframes floatup {
+    from { opacity: 1; transform: transalteY(0); }
+    to { opacity: 0; transform: translateY(-60px); }
+}
+button {
+    cursor: pointer;
+    border: none;
+    border-radius: 14px;
+    padding: 8px 16px;
+    background: #f2cc8f;
+    color: #3d405b;
+    font-size: 16px;
+    box-shadow: 0 4px 0 #c9a45f;
+    transition: transform 0.1s;
+}
+button:hover {
+    transform: translateY(-2px);
+}
+button:active {
+    transform: transalteY(3px);
+    box-shadow: 0 1px 0 #c9a45f;
+}
+button:disabled {
+    background: #ddd;
+    box-shadow: 0 4px 0 #bbb;
+    cursor: not-allowed;
+    transform: none;
+}
+#titleScreen h1 {
+    font-size: 72px;
+    color: #e07a5f;
+    text-shadow: 3px 3px 0 #fff;
+    animation: bounce 2s infinite;
+}
+@keyframes bounce {
+    0%, 100% { transform:translateY(0);}
+    50% { transform: transalteY(-10px);}
+}
+#playBtn {
+    font-size: 30px;
+    padding: 14px 50px;
+    box-shadow: 0 6px 0 #5f8f78;
+}
+#money, #happy, #timer, #goal {
+    display: inline-block;
+    background: white;
+    border: 3px solid #e07a5f;
+    border-radius: 20px;
+    padding: 6px 16px;
+    margine: 0 6px 10px 0;
+    font-size: 18px;
+}
+.customer {
+    background: #fffaf0;
+    box-shadow: 0 5px #e0a090;
+}
+#plate {
+    box-shadow: 0 6px 0 #ccc;
+    font-size: 15px;
+    padding: 10px;
+    box-sizing: border-box;
+}
+.station:hover {
+    background: #fff3e0;
+}
+#bankText {
+    font-size: 22px;
+    margin-bottom: 10px;
+}
+.shopItem {
+    box-shadow: 0 5px 0 #e0a090;
+}
+#overlayBox {
+    border: 4px solid #e0a090;
+}
+#overlayBox {
+    border: 4px solid #e07a5f;
+    animation: popin 0.3s;
+}
+#overlayTitle {
+    color: #e07a5f;
+}
+#pan2 {
+    display: none;
+}
+#shelf {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+}
+#kitchen {
+    flex-wrap: wrap;
+}
