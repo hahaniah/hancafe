@@ -219,7 +219,7 @@ button:disabled {
     padding: 14px 50px;
     box-shadow: 0 6px 0 #5f8f78;
 }
-#money, #happy, #timer, #goal {
+#money, #happy, #timer, #goal, #streak {
     display: inline-block;
     background: white;
     border: 3px solid #e07a5f;
@@ -267,4 +267,66 @@ button:disabled {
 }
 #kitchen {
     flex-wrap: wrap;
+}
+#hint {
+    display: none;
+    background: #fff3b0;
+    border: 3px solid #e07a5f;
+    border-radius: 16px;
+    padding: 10px 16px;
+    margin-bottom: 12px;
+    font-size: 18px;
+    animation: popin 0.3s;
+}
+#pauseScreen {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    align-items: center;
+    justify-content: center;
+}
+#pauseBox button {
+    margin: 8px;
+}
+#pauseBtn {
+    margin-bottom: 10px;
+}
+#bookScreen {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    align-items: center;
+    justify-content: center;
+}
+#bookBox {
+    background: #fffaf0;
+    padding: 20px 40px;
+    border-radius: 20px;
+    border: 4px solid #e07a5f;
+    max-height: 80%;
+    overflow-y: auto;
+    text-align: left;
+}
+.bookRow {
+    padding: 8px 0;
+    border-bottom: 2px dashed #f2cc8f;
+}
+.bookRow.locked {
+    opacity: 0.5;
+}
+.newTag {
+    background: #e07a5f;
+    color: white;
+    border-radius: 8px;
+    padding: 1px 8px;
+    font-size: 13px;
+    margin-left: 6px;
 }

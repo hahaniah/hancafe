@@ -16,8 +16,9 @@
                 <h2> pick a level</h2>
                 <div id="levelBtns"></div>
                    <button id="shopBtn">shop</button>
-            </div>
-
+                   <button id="bookBtn">recipes</button>
+                   <button id="resetBtn">reset save</button>
+    
                 <div id="shopScreen" class="screen"></div>
                 <h2>shop</h2>
                 <div id="bankText">coins: 0</div>
@@ -29,6 +30,9 @@
             <div id="happy">happy: 100%</div>
             <div id="timer">time: 60</div>
             <div id="goal">goal: $100</div>
+            <div id = "streak">streak: 0</div>
+            <button id="pauseBtn">pause</button>
+            <div id="hint"></div>
             <div id="customers"></div>
             <div id="kitchen">
                 <div id="shelf">
@@ -53,10 +57,26 @@
                 <button id="dumpBtn">dump plate</button>
         </div>
         </div>
-        <div id="overlay">
+                <div id="overlay">
             <div id="overlayBox">
                 <h2 id="overlayTitle"></h2>
-                     <button id="overlayBtn">ok</button>
+                <button id="overlayBtn">ok</button>
+            </div>
+        </div>
+
+        <div id="pauseScreen">
+            <div id="pauseBox">
+                <h2>paused</h2>
+                <button id="resumeBtn">resume</button>
+                <button id="quitBtn">quit level</button>
+            </div>
+        </div>
+
+        <div id="bookScreen">
+            <div id="bookBox">
+                <h2>recipes</h2>
+                <div id="bookList"></div>
+                <button id="bookClose">got it!</button>
             </div>
         </div>
         <script src="game.js"></script>
