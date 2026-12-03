@@ -84,6 +84,12 @@ function newCustomer() {
     c.dataset.dish = dish;
     c.innerHTML = "I want: " + dish + "<div class='bar'><div class='barfill'></div></div>";
     c.patience = 100;
+    if (level > 0 && Math.random() < 0.17) {
+        c.vip = true;
+        c.classList.add("vip");
+        c.insertAdjacentHTML("afterbegin", "<b>VIP</b><br>");
+        c.patience = 70;
+    }
     c.addEventListener("click", function () {
         serve(c);
     });
@@ -134,6 +140,7 @@ function serve(c) {
         streak += 1;
         earned += Math.min(streak - 1, 5) * 2;
         showStreak();
+        if (c.vip) earned = earned * 2;
         money += earned;
         moneyBox.innerText = "$" + money;
         changeHappy(2);
@@ -172,7 +179,8 @@ setInterval(function () {
     var people = customerBox.children;
     for (var i = people.length - 1; i >= 0; i--) {
         var p = people[i];
-        p.patience -= (1 - upg.patience * 0.2) * levels[level].rush;
+        var vipSpeed = p.vip ? 1.5 : 1;
+        p.patience -= ( 1- upg.patience * 0.2) * levels[level].rush * vipSpeed;
         p.querySelector(".barfill").style.width = p.patience + "%";
         var bar = p.querySelector(".barfill");
         if (p.patience < 30) {
@@ -233,16 +241,19 @@ function endLevel(failed) {
             stars[level] = got;
             localStorage.setItem("cookStars", JSON.stringify(stars));
         }
-        if (level < levels.length - 1) {
+                if (level < levels.length - 1) {
             title.innerText = "level done! " + starText(got);
             btn.innerText = "continue";
         } else {
-            lastWon = false;
-            title.innerText = "oh no, try again";
-            btn.innerText = "retry";
+            title.innerText = "you beat the whole game!! " + starText(got);
+            btn.innerText = "yay";
         }
+    } else {
+        lastWon = false;
+        title.innerText = "oh no, try again";
+        btn.innerText = "retry";
     }
-
+}
     document.getElementById("overlayBtn").addEventListener("click", function () {
         document.getElementById("overlay").style.display = "none";
         if (lastWon) {
@@ -264,7 +275,6 @@ function endLevel(failed) {
         timerBox.innerText = "time: " + timeLeft;
         if (timeLeft <= 0) endLevel(false);
     }, 1000);
-}
 
     function showScreen(name) {
         document.getElementById("titleScreen").style.display = "none";
@@ -287,6 +297,7 @@ function endLevel(failed) {
                     level = Number(e.target.dataset.num);
                     showScreen("game");
                     startLevel();
+                    showStory();
                 });
             } else {
                 b.innerText = "locked";
@@ -317,7 +328,6 @@ function endLevel(failed) {
         var box = document.getElementById("shopItems");
         box.innerHTML = "";
         document.getElementById("bankText").innerText = "coins: " + bank;
-
         for (var i = 0; i < shopItems.length; i++) {
             var item = shopItems[i];
             var owned = upg[item.key] || 0;
@@ -332,7 +342,7 @@ function endLevel(failed) {
                 b.innerText = "maxed";
                 b.disabled = true;
             } else {
-                b.innerText = "buy $" + price;
+                b.innerText = "buy " + price + " coins";
                 b.dataset.key = item.key;
                 b.dataset.price = price;
                 b.addEventListener("click", buyIt);
@@ -541,7 +551,7 @@ function endLevel(failed) {
                     for (var j = 0; j < parts.length; j++) {
                         txt += parts[j];
                         if (needsStation[parts[j]]) {
-                            txt += "(" + needsStation[parts[j]] + "(";
+                            txt += " (" + needsStation[parts[j]] + ")";
                         }
                         if (j < parts.length - 1) txt += "+";
                     }
@@ -551,12 +561,11 @@ function endLevel(failed) {
                 } else {
                     row.className = "bookRow locked";
                     row.innerHTML = "<b>???</b><br>unlocks at level " + (L + 1);
-                }
+                               }
+                list.appendChild(row);
             }
-            list.appendChild(row);
         }
     }
-
 document.getElementById("bookBtn").addEventListener("click", function () {
     makeBook();
     document.getElementById("bookScreen").style.display = "flex";
@@ -568,5 +577,114 @@ document.getElementById("bookClose").addEventListener("click", function () {
 function showStreak() {
     document.getElementById("streak").innerText = "streak:" + streak;
 }
+
+var chefName = "Chef Pip";
+var chapters = [
+    {name: "chapter 1: opening day ", says: "welcome to the cafe! our very first customers are lining up. take a deep breathe and cook your heart our!"},
+    {name: "chapter 2: word gets out", says: "someone just posted about us online and the line is getting longer. new dishes on the menu today!"},
+    {name: "chapter 3: lunch rush!", says: "lunch time!! these people are hungry and NOT patient. keep that streak going! "},
+    {name: "chapter 4: the food critic", says: "a famous food critic just walked in today, be extra careful!"},
+    {name: "chapter 5: the grand finale", says: "everyone in the town wants a meal today, u got this chef!"},
+];
+function showStory() {
+    if (!chapters[level]) return;
+    playing = false;
+    document.getElementById("storyChapter").innerText = chapters[level].name;
+    document.getElementById("storyText").innerText = chefName + ": " + chapters[level].says;
+    document.getElementById("storyScreen").style.display = "flex";
+}
+
+document.getElementById("storyBtn").addEventListener("click", function() {
+    document.getElementById("storyScreen").style.display = "none";
+    playing = true;
+});
+
+var decorItems = [
+    { id: "wallPink",name: "pink walls", price: 50, type: "wall", value: "#ffd6e0" },
+    { id: "wallMint", name: "mint walls", price: 80, type: "wall", value: "#d8f3dc" },
+    { id: "floorChecker", name: "checker floor", price: 60, type: "floor", value: "repeating-conic-gradient(#fff 0 25%, #f6c1c1 0 50%) 0 0 / 40px 40px" },
+    { id: "floorWood",name: "wood floor", price: 100, type: "floor", value: "repeating-linear-gradient(90deg, #d4a373 0 38px, #bc8a5f 38px 40px)" },
+    { id: "plant", name: "potted plant", price: 40, type: "thing", value: "🪴" },
+    { id: "lights", name: "fairy lights", price: 120, type: "thing", value: "✨✨✨✨" },
+    { id: "cat",name: "counter cat", price: 150, type: "thing", value: "🐈" }
+];
+
+var decorOwned = JSON.parse(localStorage.getItem("decorOwned") || "[]");
+var decorOn = JSON.parse(localStorage.getItem("decorOn") || "{}");
+
+function saveDecor() {
+    localStorage.setItem("decorOwned", JSON.stringify(decorOwned));
+    localStorage.setItem("decorOn", JSON.stringify(decorOn));
+}
+
+function findDecor(id) {
+    for (var i = 0; i < decorItems.length; i++) {
+        if (decorItems[i].id == id) return decorItems[i];
+    }
+    return null;
+}
+function applyDecor() {
+    var wall = findDecor(decorOn.wall);
+    document.body.style.background = wall? wall.value : "";
+
+    var floor = findDecor(decorOn.floor);
+    document.getElementById("kitchen").style.background = floor ? floor.value: "";
+
+    var stuff = document.getElementById("decorStuff");
+    stuff.innerHTML = "";
+    decorItems.forEach(function(item) { 
+        if (item.type == "thing" && decorOn[item.id]) {
+            stuff.innerHTML += '<div class="deco deco-' + item.id + '">' + item.value + '</div>';
+        }
+    });
+}
+function makeDecorShop() {
+    var box = document.getElementById("decorShop");
+    box.innerHTML = "";
+
+    decorItems.forEach(function(item) {
+        var btn = document.createElement("button");
+        var owned = decorOwned.indexOf(item.id) != -1;
+        var using = decorOn[item.id] || decorOn[item.type] == item.id;
+
+        if (!owned) btn.innerText = item.name + " - " + item.price + " coins";
+        else if (using) btn.innerText = item.name + " ✓";
+        else btn.innerText = item.name + " (use)";
+        if (using) btn.classList.add("using");
+
+        btn.addEventListener("click", function() {
+            clickDecor(item, btn);
+        });
+        box.appendChild(btn);
+    });
+}
+
+function clickDecor(item, btn) {
+    if (decorOwned.indexOf(item.id) == -1) {
+        if (bank < item.price) {
+            btn.innerText = "need more coins";
+            setTimeout(makeDecorShop, 1000);
+            return;
+        }
+        bank -= item.price;
+        decorOwned.push(item.id);
+        document.getElementById("bankText").innerText = "coins:" + bank;
+            document.getElementById("bankText").innerText = "coins: " + bank;
+        saveStuff();
+    }
+    if (item.type == "thing") {
+        decorOn[item.id] = !decorOn[item.id];
+    } else {
+        decorOn[item.type] = decorOn[item.type] == item.id ? null : item.id;
+    }
+
+    saveDecor();
+    applyDecor();
+    makeDecorShop();
+}
+
+makeDecorShop();
+applyDecor();
+
 // impo, dont gota remove it
 showScreen("titleScreen");

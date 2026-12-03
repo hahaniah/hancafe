@@ -330,3 +330,59 @@ button:disabled {
     font-size: 13px;
     margin-left: 6px;
 }
+#storyScreen {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rbga (0,0,0,0.5);
+    align-items: center;
+    justify-content: center;
+}
+#storyBox {
+    background: #fffaf0;
+    border: 4px solid #e07af5;
+    border-radius: 20px;
+    padding: 24px 40px;
+    max-width: 420px;
+    text-align: center;
+    animation: popin 0.3s;
+}
+.vip {
+    background: #fff3b0;
+    border-color: #f2b705;
+    box-shadow: 0 5px 0 #d9a404;
+}
+#game {
+    position: relative;
+}
+#decorStuff {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+.deco {
+    position: absolute;
+    font-size: 50px;
+}
+.deco-plant {left: 10px; bottom: 10px;}
+.deco-cat { right: 10px; bottom: 10px;}
+.deco-lights { top: 0; left: 50%; font-size: 30px; letter-spacing: 20px; }
+
+#decorShop button {
+    margin: 5px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 3px solid #e07a5f;
+    background: white;
+    cursor: pointer;
+}
+#decorShop button.using {
+    background: #b7e4c7;
+    border-radius: #2d6a4f;
+}

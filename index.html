@@ -12,20 +12,23 @@
             <button id="playBtn">play</button>
             </div>
 
-            <div id="levelScreen" class="screen">
-                <h2> pick a level</h2>
+                 <div id="levelScreen" class="screen">
+                <h2>pick a level</h2>
                 <div id="levelBtns"></div>
-                   <button id="shopBtn">shop</button>
-                   <button id="bookBtn">recipes</button>
-                   <button id="resetBtn">reset save</button>
-    
-                <div id="shopScreen" class="screen"></div>
+                <button id="shopBtn">shop</button>
+                <button id="bookBtn">recipes</button>
+                <button id="resetBtn">reset save</button>
+            </div>
+            <div id="shopScreen" class="screen">
                 <h2>shop</h2>
                 <div id="bankText">coins: 0</div>
                 <div id="shopItems"></div>
+                <h3>makeover</h3>
+                <div id="decorShop"></div>
                 <button id="shopBackBtn">back</button>
             </div>
         <div id="game">
+            <div id ="decorStuff"></div>
             <div id="money"> $0</div>
             <div id="happy">happy: 100%</div>
             <div id="timer">time: 60</div>
@@ -77,6 +80,13 @@
                 <h2>recipes</h2>
                 <div id="bookList"></div>
                 <button id="bookClose">got it!</button>
+            </div>
+        </div>
+        <div id = "storyScreen">
+            <div id="storyBox">
+                <h3 id="storyChapter"></h3>
+                <p id="storyText"></p>
+                <button id="storyBtn">lets cook!</button>
             </div>
         </div>
         <script src="game.js"></script>
