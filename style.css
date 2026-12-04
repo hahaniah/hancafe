@@ -386,3 +386,20 @@ button:disabled {
     background: #b7e4c7;
     border-radius: #2d6a4f;
 }
+#boostShop button,
+#boostBar button{
+     margin: 5px;
+     padding: 8px 12px;
+     border-radius: 12px;
+     border: 3px solid #81b29a;
+     background: white;
+     font-size: 16px;
+     cursor: pointer;
+}
+#boostBar button:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+#customers.frozen .barfill {
+    background: #8ecae6 !important;
+}

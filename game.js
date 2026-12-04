@@ -73,6 +73,7 @@ plate.addEventListener("drop", function (e) {
         return;
     }
     plateStuff.push(name);
+        playSound("drop");
     refreshPlate();
 });
 function newCustomer() {
@@ -142,6 +143,7 @@ function serve(c) {
         showStreak();
         if (c.vip) earned = earned * 2;
         money += earned;
+         playSound("coin");
         moneyBox.innerText = "$" + money;
         changeHappy(2);
         floatText("+$" + earned, c);
@@ -157,6 +159,7 @@ function serve(c) {
         c.remove();
     } else {
         changeHappy(-5);
+        playSound("boop");
         streak = 0;
         showStreak();
         c.classList.add("shake");
@@ -190,6 +193,7 @@ setInterval(function () {
         }
         if (p.patience <= 0) {
             p.remove();
+            playSound("boop");
             changeHappy(-10);
             streak = 0;
             showStreak();
@@ -231,6 +235,7 @@ function endLevel(failed) {
 
     if (!failed && money >= levels[level].goal) {
         lastWon = true;
+        playSound("win");
         var got = 1;
         if (money >= levels[level].goal * 2) {
             got = 3;
@@ -250,6 +255,7 @@ function endLevel(failed) {
         }
     } else {
         lastWon = false;
+        playSound("lose");
         title.innerText = "oh no, try again";
         btn.innerText = "retry";
     }
@@ -415,11 +421,13 @@ function endLevel(failed) {
         st.dataset.state = "cooking";
         st.dataset.food = name;
         st.innerText = name + "...";
+        playSound("sizzle");
         if (tutOn) showHint("wait til its ready, then click the " + st.dataset.label);
         setTimeout(function () {
             if (st.dataset.state != "cooking") return;
             st.dataset.state = "ready";
             st.innerText = name + " is ready! (click)";
+            playSound("ding");
         }, cookTimes[st.dataset.station]);
     }
 
@@ -682,7 +690,167 @@ function clickDecor(item, btn) {
     applyDecor();
     makeDecorShop();
 }
+var boostInfo = [
+    { key: "freeze", name: "freeze patience", cost: 40, icon: "❄️" },
+    { key: "time", name: "+15 seconds", cost: 50, icon: "⏰" },
+    { key: "chef", name: "instant cook", cost: 60, icon: "🔥" }
+];
+var boosts = { freeze: 0, time: 0, chef: 0 };
+if (localStorage.getItem("cookBoosts")) {
+    boosts = JSON.parse(localStorage.getItem("cookBoosts"));
+}
+var freezeUntil = 0;
 
+function saveBoosts() {
+    localStorage.setItem("cookBoosts", JSON.stringify(boosts));
+}
+
+function makeBoostShop() {
+    var box = document.getElementById("boostShop");
+    box.innerHTML = "";
+    boostInfo.forEach(function(b) {
+        var btn = document.createElement("button");
+        btn.innerText = b.icon + " " + b.name + " (have " + boosts[b.key] + ") - " + b.cost + " coins";
+        btn.addEventListener("click", function() {
+            if (bank < b.cost) {
+                btn.innerText = "need more coins ";
+                setTimeout(makeBoostShop, 1000);
+                return;
+            }
+            bank -= b.cost;
+            boosts[b.key]++;
+            saveStuff();
+            saveBoosts();
+            document.getElementById("bankText").innerText = "coins: " + bank;
+            makeBoostShop();
+        });
+        box.appendChild(btn);
+    });
+}
+
+function makeBoostBar() {
+    var bar = document.getElementById("boostBar");
+    bar.innerHTML = "";
+    boostInfo.forEach(function(b) {
+        var btn = document.createElement("button");
+        btn.innerText = b.icon + " x" + boosts[b.key];
+        btn.title = b.name;
+        if (boosts[b.key] <= 0) btn.disabled = true;
+        btn.addEventListener("click", function() {
+            useBoost(b.key);
+        });
+        bar.appendChild(btn);
+    });
+}
+
+function useBoost(key) {
+    if (!playing) return;
+    if (boosts[key] <= 0) return;
+    boosts[key]--;
+    saveBoosts();
+
+    if (key == "freeze") {
+        freezeUntil = Date.now() + 5000;
+        customerBox.classList.add("frozen");
+        setTimeout(function() {
+            customerBox.classList.remove("frozen");
+        }, 5000);
+    } else if (key == "time") {
+        timeLeft += 15;
+        timerBox.innerText = "time: " + timeLeft;
+    } else if (key == "chef") {
+        for (var i = 0; i < stations.length; i++) {
+            if (stations[i].dataset.state == "cooking") {
+                stations[i].dataset.state = "ready";
+                stations[i].innerText = stations[i].dataset.food + " is ready! (click)";
+            }
+        }
+    }
+    makeBoostBar();
+}
+var audioCtx = null;
+var muted = localStorage.getItem("cookMuted") == "yes";
+
+function beep(freq, len, type, slideTo) {
+    if (muted) return;
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    var t = audioCtx.currentTime;
+    var osc = audioCtx.createOscillator();
+    var vol = audioCtx.createGain();
+    osc.type = type || "sine";
+    osc.frequency.setValueAtTime(freq, t);
+    if (slideTo) osc.frequency.linearRampToValueAtTime(slideTo, t + len);
+    vol.gain.setValueAtTime(0.2, t);
+    vol.gain.exponentialRampToValueAtTime(0.001, t + len);
+    osc.connect(vol);
+    vol.connect(audioCtx.destination);
+    osc.start(t);
+    osc.stop(t + len);
+}
+
+function sizzle() {
+    if (muted) return;
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    var len = 0.6;
+    var buf = audioCtx.createBuffer(1, audioCtx.sampleRate * len, audioCtx.sampleRate);
+    var data = buf.getChannelData(0);
+    for (var i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    var src = audioCtx.createBufferSource();
+    src.buffer = buf;
+    var filter = audioCtx.createBiquadFilter();
+    filter.type = "highpass";
+    filter.frequency.value = 3000;
+    var vol = audioCtx.createGain();
+    vol.gain.setValueAtTime(0.08, audioCtx.currentTime);
+    vol.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + len);
+    src.connect(filter);
+    filter.connect(vol);
+    vol.connect(audioCtx.destination);
+    src.start();
+}
+function playSound(name) {
+    if (name == "coin") {
+        beep(900, 0.08, "square");
+        setTimeout(function() { beep(1400, 0.15, "square"); }, 80);
+    } else if (name == "boop") {
+        beep(300, 0.3, "sawtooth", 150);
+    } else if (name == "ding") {
+        beep(1200, 0.4, "sine");
+    } else if (name == "drop") {
+        beep(500, 0.06, "triangle");
+    } else if (name == "sizzle") {
+        sizzle();
+    } else if (name == "win") {
+        beep(523, 0.15, "square");
+        setTimeout(function() { beep(659, 0.15, "square"); }, 150);
+        setTimeout(function() { beep(784, 0.3, "square"); }, 300);
+    } else if (name == "lose") {
+        beep(400, 0.25, "triangle", 300);
+        setTimeout(function() { beep(300, 0.4, "triangle", 200); }, 250);
+    }
+}
+var music = document.getElementById("music");
+music.volume = 0.3;
+
+function startMusic() {
+    if (muted) return;
+    music.play().catch(function() {}); 
+
+function updateMuteBtn() {
+    document.getElementById("muteBtn").innerText = muted ? "🔇" : "🔊";
+}
+
+document.getElementById("muteBtn").addEventListener("click", function() {
+    muted = !muted;
+    localStorage.setItem("cookMuted", muted ? "yes" : "no");
+    if (muted) {
+        music.pause();
+    } else {
+        startMusic();
+    }
+    updateMuteBtn();
+});
+}
 makeDecorShop();
 applyDecor();
 
