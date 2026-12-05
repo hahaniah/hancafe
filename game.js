@@ -31,9 +31,9 @@ var happyBox = document.getElementById("happy");
 var levels = [
     { goal: 50, time: 75, maxCust: 2, rush: 1, dishes: ["burger", "slider", "soda"] },
     { goal: 90, time: 80, maxCust: 3, rush: 1, dishes: ["burger", "slider", "soda", "salad", "fries"] },
-    { goal: 150, time: 90, maxCust: 3, rush: 1.1, dishes: ["burger", "slider", "soda", "salad", "fries", "sandwich", "smoothie"] },
-    { goal: 220, time: 100, maxCust: 4, rush: 1.2, dishes: ["burger", "slider", "soda", "salad", "fries", "sandwich", "smoothie", "cookie"] },
-    { goal: 320, time: 110, maxCust: 4, rush: 1.3, dishes: ["burger", "slider", "soda", "salad", "fries", "sandwich", "smoothie", "cookie", "combo"] },
+    { goal: 150, time: 90, maxCust: 3, rush: 1.1, double: 0.2, dishes: ["burger", "slider", "soda", "salad", "fries", "sandwich", "smoothie"] },
+    { goal: 220, time: 100, maxCust: 4, rush: 1.2, double: 0.3, dishes: ["burger", "slider", "soda", "salad", "fries", "sandwich", "smoothie", "cookie"] },
+    { goal: 320, time: 110, maxCust: 4, rush: 1.3, double: 0.4, dishes: ["burger", "slider", "soda", "salad", "fries", "sandwich", "smoothie", "cookie", "combo"] },
 ];
 
 var level = 0;
@@ -73,17 +73,33 @@ plate.addEventListener("drop", function (e) {
         return;
     }
     plateStuff.push(name);
-        playSound("drop");
     refreshPlate();
+    wobble(plate);
+    playSound("drop");
 });
 function newCustomer() {
     var names = levels[level].dishes;
     var dish = names[Math.floor(Math.random() * names.length)];
+    var order = [dish];
 
+    if (Math.random() < (levels[level].double || 0)) {
+        var dish2 = names[Math.floor(Math.random() * names.length)];
+        if (dish2 != dish) order.push(dish2);
+    }
     var c = document.createElement("div");
     c.className = "customer pop";
-    c.dataset.dish = dish;
-    c.innerHTML = "I want: " + dish + "<div class='bar'><div class='barfill'></div></div>";
+    c.order = order;
+    c.got = [];
+
+    var orderHtml = "";
+    for (var i = 0; i< order.length; i++) {
+               orderHtml += "<span class='dishName'>" + order[i] + "</span>";
+        if (i <order.length - 1) orderHtml += " + ";
+    }
+    c.innerHTML = "I want: " + orderHtml + "<div class ='bar'><div class='barfill'></div></div>";
+
+
+
     c.patience = 100;
     if (level > 0 && Math.random() < 0.17) {
         c.vip = true;
@@ -134,10 +150,19 @@ function changeHappy(amount) {
 
 function serve(c) {
     if (!playing) return;
+    if (c.leaving) return;
     if (plateStuff.length == 0) return;
 
-    if (plateMatches(c.dataset.dish)) {
-        var earned = prices[c.dataset.dish] + Math.floor(c.patience / 10) + upg.tips * 3;
+    var idx = -1;
+    for (var i = 0; i < c.order.length; i++) {
+        if (c.got.indexOf(i) == -1 && plateMatches(c.order[i])) {
+            idx = i;
+            break;
+        }
+        }
+        if (idx != -1) { 
+
+               var earned = prices[c.order[idx]] + Math.floor(c.patience / 10) + upg.tips * 3;
         streak += 1;
         earned += Math.min(streak - 1, 5) * 2;
         showStreak();
@@ -156,7 +181,14 @@ function serve(c) {
                 showHint("");
             }, 4000);
         }
-        c.remove();
+        flyCoins(c);
+        c.got.push(idx);
+        c.querySelectorAll(".dishName")[idx].classList.add("done");
+        if (c.got.length == c.order.length) {
+            leave(c, "happy");
+        } else {
+            c.patience = Math.min(100, c.patience +20);
+        }
     } else {
         changeHappy(-5);
         playSound("boop");
@@ -179,9 +211,11 @@ document.getElementById("dumpBtn").addEventListener("click", function () {
 
 setInterval(function () {
     if (!playing) return;
+        if (Date.now() < freezeUntil) return;
     var people = customerBox.children;
     for (var i = people.length - 1; i >= 0; i--) {
         var p = people[i];
+        if (p.leaving) continue;
         var vipSpeed = p.vip ? 1.5 : 1;
         p.patience -= ( 1- upg.patience * 0.2) * levels[level].rush * vipSpeed;
         p.querySelector(".barfill").style.width = p.patience + "%";
@@ -192,7 +226,7 @@ setInterval(function () {
             bar.style.background = "#f2cc8f";
         }
         if (p.patience <= 0) {
-            p.remove();
+            leave(p, "angry");
             playSound("boop");
             changeHappy(-10);
             streak = 0;
@@ -222,6 +256,9 @@ function startLevel() {
     } else {
         showHint("");
     }
+    freezeUntil = 0;
+    customerBox.classList.remove("frozen");
+    makeBoostBar();
     playing = true;
     newCustomer();
 }
@@ -326,7 +363,12 @@ function endLevel(failed) {
         { key: "patience", name: "calm customers", cost: 50 },
         { key: "tips", name: "better tips", cost: 60 },
         { key: "time", name: "extra time", cost: 80 },
-        { key: "pan2", name: "2nd pan", cost: 120, max: 1 }
+        { key: "pan2", name: "2nd pan", cost: 120, max: 1 },
+        { key: "fast_pan", name: "faster pan", cost: 70 },
+        { key: "fast_board", name: "sharper knife", cost: 50},
+        { key: "fast_fryer", name: "better fryer", cost: 70 },
+        { key: "fast_blender", name: "turbo blender", cost: 60}, 
+        { key: "fast_oven", name: "hotter oven", cost: 90 }
     ];
     var maxUpg = 3;
 
@@ -356,6 +398,7 @@ function endLevel(failed) {
             d.appendChild(b);
             box.appendChild(d);
         }
+        makeBoostShop();
     }
     function buyIt(e) {
         var price = Number(e.target.dataset.price);
@@ -368,6 +411,7 @@ function endLevel(failed) {
         saveStuff();
         makeShop();
     }
+    
     document.getElementById("shopBtn").addEventListener("click", function () {
         makeShop();
         showScreen("shopScreen");
@@ -385,6 +429,10 @@ function endLevel(failed) {
         dough: "oven",
     };
     var cookTimes = { pan: 3000, board: 2000, fryer: 4000, blender: 2500, oven: 5000 };
+    function cookTime(station) {
+        var lvl = upg["fast_" + station] || 0;
+        return cookTimes[station] * (1-lvl * 0.2);
+    }
     var stations = document.querySelectorAll(".station");
 
     for (var i = 0; i < stations.length; i++) {
@@ -426,24 +474,36 @@ function endLevel(failed) {
         setTimeout(function () {
             if (st.dataset.state != "cooking") return;
             st.dataset.state = "ready";
+            st.burnLeft = burnTime;
             st.innerText = name + " is ready! (click)";
             playSound("ding");
-        }, cookTimes[st.dataset.station]);
+        }, cookTime(st.dataset.station));
     }
 
     function takeFood(st) {
         if (!playing) return;
+        if (st.dataset.state == "burnt") {
+            st.dataset.state = "";
+            st.classList.remove("burnt");
+            st.innerText = st.dataset.label;
+            return;
+        }
         if (st.dataset.state != "ready") return;
         plateStuff.push(st.dataset.food);
         refreshPlate();
+        wobble(plate);
+        playSound("drop");
         st.dataset.state = "";
         st.innerText = st.dataset.label;
+        st.classList.remove("hot");
     }
 
     function resetStations() {
         for (var i = 0; i < stations.length; i++) {
             stations[i].dataset.state = "";
             stations[i].innerText = stations[i].dataset.label;
+            stations[i].classList.remove("hot");
+            stations[i].classList.remove("burnt");
         }
     }
 
@@ -762,6 +822,7 @@ function useBoost(key) {
         for (var i = 0; i < stations.length; i++) {
             if (stations[i].dataset.state == "cooking") {
                 stations[i].dataset.state = "ready";
+                stations[i].burnLeft = burnTime;
                 stations[i].innerText = stations[i].dataset.food + " is ready! (click)";
             }
         }
@@ -832,10 +893,74 @@ function playSound(name) {
 var music = document.getElementById("music");
 music.volume = 0.3;
 
+function wobble(el) {
+el.classList.remove("wobble");
+void el.offsetWidth;
+el.classList.add("wobble");
+}
+function leave(c, mood) {
+    c.leaving = true;
+    if (mood == "happy") {
+        c.classList.add("leaveHappy");
+    } else {
+        c.classList.add("leaveAngry");
+    }
+    setTimeout(function() {
+        c.remove();
+    }, 500);
+}
+
+function flyCoins(from) {
+    var start = from.getBoundingClientRect();
+    var end = moneyBox.getBoundingClientRect();
+    for (var i = 0; i < 5; i++) {
+        makeCoin(start, end, i * 60);
+    }
+}
+
+function makeCoin(start, end, delay) {
+    var coin = document.createElement("div");
+    coin.className = "flyCoin";
+    coin.innerText = "🪙";
+    coin.style.left = (start.left + start.width / 2 + Math.random() * 40 - 20) + "px";
+    coin.style.top = (start.top + start.height / 2) + "px";
+    document.body.appendChild(coin);
+
+    setTimeout(function() {
+        coin.style.left = end.left + "px";
+        coin.style.top = end.top + "px";
+        coin.style.opacity = "0.3";
+    }, 30 + delay);
+
+    setTimeout(function() {
+        coin.remove();
+        wobble(moneyBox);
+    }, 700 + delay);
+}
+
+var burnTime = 6000;
+
+setInterval(function() {
+    if (!playing) return;
+    for (var i = 0; i <stations.length; i++) {
+        var st = stations[i];
+        if (st.dataset.state != "ready") continue;
+
+        st.burnLeft -= 200;
+        if (st.burnLeft <= 2000) st.classList.add("hot");
+        if (st.burnLeft <= 0) {
+            st.dataset.state = "burnt";
+            st.classList.remove("hot");
+            st.classList.add("burnt");
+            st.innerText = "burnt!! (click to toss)";
+            playSound("boop");
+        }
+    }
+}, 200);
 function startMusic() {
     if (muted) return;
-    music.play().catch(function() {}); 
-
+    music.play().catch(function() {});
+}
 function updateMuteBtn() {
     document.getElementById("muteBtn").innerText = muted ? "🔇" : "🔊";
 }
@@ -850,7 +975,8 @@ document.getElementById("muteBtn").addEventListener("click", function() {
     }
     updateMuteBtn();
 });
-}
+document.getElementById("playBtn").addEventListener("click", startMusic);
+updateMuteBtn();
 makeDecorShop();
 applyDecor();
 

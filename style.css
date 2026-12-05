@@ -403,3 +403,93 @@ button:disabled {
 #customers.frozen .barfill {
     background: #8ecae6 !important;
 }
+#muteBtn {
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    font-size: 22px;
+    background: white;
+    border: 3px solid #307a5f;
+    border-radius: 50%;
+    width: 48px;
+    height: 48px;
+    cursor: pointer;
+    z-index: 999;
+}
+.wobble {
+    animation:wobble 0.35s;
+}
+@keyframes wobble {
+    0% {transform: rotate(0); }
+    25% {transform: rotate(-6deg) scale(1.05); }
+    50% {transform: rotate(5deg); }
+    75% {transform: rotate(-3deg); }
+    100% { transform: rotate(0); }
+}
+.flyCoin {
+    position: fixed;
+    font-size: 28px;
+    pointer-events: none;
+    z-index: 600;
+    transition: left 0.6s ease-in, top 0.6s ease in, opacity 0.6s;
+}
+.leaveHappy {
+    animation: leaveHappy 0.5s forwards;
+}
+@keyframes leaveHappy {
+    0% {transform: scale(1);}
+    30% { transform: scale(1.1) translateY(-10px); }
+    100% { transform: translateY(-60px); opacity: 0;}
+}
+.leaveAngry {
+    background: #ffb4a2 !important;
+    animation: leaveAngry 0.5s forwards;
+}
+@keyframes leaveAngry {
+    0% { transform: transalteX(0); }
+    15% {transform: translateX(-10px); }
+    30% {transform: translateX(10px); }
+    45% {transform: translateX(-6px); }
+    100% {transform: translateY(40px); opacity: 0; }
+}
+.flyCoin {
+    position: fixed;
+    font-size: 28px;
+    pointer-events: none;
+    z-index: 600;
+    transition: left 0.6s ease-in, top 0.6s ease-in, opacity 0.6s;
+}
+.leaveHappy {
+    animation: leaveHappy 0.5s forwards;
+}
+@keyframes leaveHappy {
+    0% {transform: scale(1); }
+    30% { transform: scale(1.1) translateY(-10px); }
+    100% {transform: transalteY(-60px); opacity: 0; }
+}
+.leaveAngry {
+    background: #ffb4a2;
+    animation: leaveAngry 0.5s forwards;
+}
+@keyframes leaveAngry {
+    0% { transform: translateX(0); }
+    15% { transform: translateX(-10px);}
+    30% { transform: translateX (-6px);}
+    45% { transform: translateX(-6px);}
+    100% {transform: translateY(40px); opacity: 0;}
+}
+.station.hot {
+    animation: hotBlink 0.4s infinite alternate;
+}
+@keyframes hotBlink {
+    from { background: #fff3b0; }
+    to { background: #ff8c69;}
+}
+.station.burnt {
+    background: #3d3d3d !important;
+    color: white;
+}
+.dishName.done {
+    text-decoration: line-through;
+    opacity: 0.4;
+}
