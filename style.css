@@ -493,3 +493,28 @@ button:disabled {
     text-decoration: line-through;
     opacity: 0.4;
 }
+.ingredient img {
+    width: 70px;
+    height: 70px;
+    display: block;
+    margin: 0 auto;
+    pointer-events: none;
+}
+.ingredient {
+    text-align: center;
+    font-size: 12px;
+}
+.stack {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+}
+.stack img {
+    width: 140px;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+}
+.extras {
+    font-size: 12px;
+}

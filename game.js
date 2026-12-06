@@ -56,7 +56,7 @@ var prices = { soda: 6, salad: 8, fries: 9, slider: 10, cookie: 12, sandwich: 14
 var ingredients = document.querySelectorAll(".ingredient");
 for (var i = 0; i < ingredients.length; i++) {
     ingredients[i].addEventListener("dragstart", function (e) {
-        e.dataTransfer.setData("text", e.target.dataset.name);
+        e.dataTransfer.setData("text", e.currentTarget.dataset.name);
     });
 }
 
@@ -449,15 +449,33 @@ function endLevel(failed) {
     }
     function refreshPlate() {
         if (plateStuff.length == 0) {
-            plate.innerText = "drop stuff here";
-        } else {
-            plate.innerText = plateStuff.join(", ");
-            if (tutOn && plateStuff.length > 0) {
-                showHint("got the right stuff? click the customer to serve food");
+            plate.innerHTML = "drop stuff here";
+            return;
+        }
+        var html = "";
+        var extras = [];
+        var hasBun = plateStuff.indexOf("bun") != -1;
+
+        if (hasBun) html += layerImg("bun_bottom");
+        for (var i = 0; i < plateStuff.length; i++) {
+            var item = plateStuff[i];
+            if (item == "bun") continue;
+            if(layerArt[item]) {
+                html += layerImg(layerArt[item]);
+            } else {
+                extras.push(item);
             }
         }
-    }
+        if (hasBun) html += layerImg("bun_top");
 
+        plate.innerHTML = '<div class="stack">' + html + '</div>';
+        if (extras.length > 0) {
+            plate.innerHTML += '<div class="extras">' + extras.join(",") + '</div>';
+        }
+        if (tutOn) {
+            showHint("got the right stuff? click the customer to serve");
+        }
+    }
     function useStation(st, name) {
         if (!playing) return;
         if (needsStation[name] != st.dataset.station) {
@@ -977,6 +995,36 @@ document.getElementById("muteBtn").addEventListener("click", function() {
 });
 document.getElementById("playBtn").addEventListener("click", startMusic);
 updateMuteBtn();
+
+var shelfArt = ["bun", "patty", "cheese", "tomato", "lettuce"];
+
+var shelfStuff = document.querySelectorAll(".ingredient");
+for(var i = 0; i < shelfStuff.length; i++) {
+    var nm = shelfStuff[i].dataset.name;
+    if (shelfArt.indexOf(nm) != -1) {
+        shelfStuff[i].innerHTML = '<img src="art/ingredients/' + nm + '.png">' + nm;
+    }
+    }
+
+var layerArt = {
+    patty: "patty_cooked",
+    cheese: "cheese_layer",
+    tomato: "tomato_sliced",
+    lettuce: "lettuce_chopped"
+};
+
+var layerHeight = {
+    bun_top: 44,
+    bun_bottom: 36,
+    patty_cooked: 28,
+    cheese_layer: 20,
+    tomato_sliced: 18,
+    lettuce_chopped: 24
+};
+function layerImg(name) {
+        return '<img src="art/layers/' + name + '.png" style="height:' + layerHeight[name] + 'px">';
+}
+
 makeDecorShop();
 applyDecor();
 
